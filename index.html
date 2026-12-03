@@ -1,0 +1,1151 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="Each result in Figure 4B, traced from the published paper to every simulated conversation: the extraction, the simulated participants, the analysis and the verification audit.">
+<meta property="og:title" content="MISR Explorer">
+<meta property="og:description" content="Each result in Figure 4B, traced from the published paper to every simulated conversation: the extraction, the simulated participants, the analysis and the verification audit.">
+<meta name="robots" content="noindex, nofollow">
+</head><body>
+<title>MISR Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+/* Layout: figure-first lab notebook. Figure 4B is the hub; a paper opens as Figure 2's four-stage sheet
+   (stage label column + content); the deepest evidence (conversations, LLM calls) opens in a side drawer. */
+:root {
+  --bg: #ffffff; --surface: #f5f5f1; --surface-2: #ecebe5; --ink: #1c1c1a; --ink-2: #4f4e49; --muted: #76756e;
+  --rule: #dcdbd3; --rule-strong: #b8b7ad; --band: #ecebe4;
+  --paper: #eb6834; --sim: #2a78d6; --sim-soft: #dce8f8; --paper-soft: #fbe4d9;
+  --agree: #2e9e5b; --disagree: #8b1a1a; --simflat: #e3b505; --flat: #a9a8a1;
+  --link: #1f62b8; --focus: #2a78d6; --shade: rgba(28, 28, 26, .14);
+  --f-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16181c; --surface: #1c1f24; --surface-2: #242830; --ink: #ecebe6; --ink-2: #c4c3bb; --muted: #95948d;
+    --rule: #30343b; --rule-strong: #4a4f58; --band: #23272d;
+    --paper: #f0834f; --sim: #6aa0f0; --sim-soft: #1e3150; --paper-soft: #4a2a1c;
+    --agree: #5fd395; --disagree: #b23b36; --simflat: #e8bd1c; --flat: #8a8983;
+    --link: #82b2f6; --focus: #6aa0f0; --shade: rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16181c; --surface: #1c1f24; --surface-2: #242830; --ink: #ecebe6; --ink-2: #c4c3bb; --muted: #95948d;
+  --rule: #30343b; --rule-strong: #4a4f58; --band: #23272d;
+  --paper: #f0834f; --sim: #6aa0f0; --sim-soft: #1e3150; --paper-soft: #4a2a1c;
+  --agree: #5fd395; --disagree: #b23b36; --simflat: #e8bd1c; --flat: #8a8983;
+  --link: #82b2f6; --focus: #6aa0f0; --shade: rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: var(--link); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: -0.005em; }
+.eyebrow { font: 500 12px/1.2 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.mono { font-family: var(--f-mono); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* top bar */
+.top { border-bottom: 1px solid var(--rule); }
+.top .wrap { display: flex; align-items: baseline; gap: 14px; padding-block: 12px; flex-wrap: wrap; }
+.brand { font: 600 17px/1 var(--f-display); color: var(--ink); text-decoration: none; }
+.brand-sub { color: var(--muted); font-size: 13px; }
+
+/* hub */
+.hub { padding-block: 28px 56px; }
+.hub-head { display: grid; gap: 8px; max-width: 760px; margin-bottom: 20px; }
+.hub-head h1 { font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; }
+.lede { color: var(--ink-2); margin: 0; max-width: 68ch; }
+.hub-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
+@media (max-width: 900px) { .hub-grid { grid-template-columns: minmax(0, 1fr); } }
+.scatter-wrap { margin: 0; position: relative; max-width: 680px; width: 100%; }
+#scatter svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+.axis text { fill: var(--muted); font: 11px var(--f-body); }
+.axis-title { fill: var(--ink-2); font: 500 12px var(--f-body); }
+@media (max-width: 560px) { .axis text { font-size: 17px; } .axis-title { font-size: 18px; } }
+.gridline { stroke: var(--rule); stroke-width: 1; }
+.zero { stroke: var(--rule-strong); stroke-width: 1; }
+.pt { stroke: var(--bg); stroke-width: .9; transition: opacity .12s; }
+.pt.edge { fill: none !important; stroke-width: 1.8; }
+.focus .pt { opacity: .16; }
+.focus .pt.same { opacity: 1; }
+.hide-agree .d-agree, .hide-disagree .d-disagree, .hide-sim_flat .d-sim_flat, .hide-flat .d-flat { display: none; }
+.ring { fill: none; stroke: var(--ink); stroke-width: 1.6; pointer-events: none; }
+.side { display: grid; gap: 18px; }
+.statbox { border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; }
+.statbox .big { font: 600 28px/1 var(--f-display); }
+.statbox .small { color: var(--muted); font-size: 13px; }
+.legend { display: grid; gap: 4px; }
+.leg { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; text-align: left;
+  background: none; border: 1px solid transparent; border-radius: 6px; padding: 6px 8px; cursor: pointer; }
+.leg:hover { background: var(--surface); }
+.leg.off { opacity: .45; }
+.leg .sw { width: 12px; height: 12px; border-radius: 50%; }
+.leg .ct { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+.leg-label { font-size: 13.5px; line-height: 1.3; }
+.finder { display: grid; gap: 6px; }
+.finder label { font-weight: 500; font-size: 13.5px; }
+.finder input { width: 100%; padding: 8px 10px; border: 1px solid var(--rule-strong); border-radius: 6px;
+  background: var(--bg); color: var(--ink); font: inherit; }
+.finder ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 280px; overflow: auto; }
+.finder li button { width: 100%; text-align: left; background: none; border: 0; padding: 6px 8px; border-radius: 6px;
+  cursor: pointer; display: grid; gap: 1px; }
+.finder li button:hover { background: var(--surface); }
+.finder .t { font-size: 13.5px; line-height: 1.3; }
+.finder .m { color: var(--muted); font-size: 12px; }
+.notes { color: var(--muted); font-size: 13px; display: grid; gap: 6px; }
+.notes p { margin: 0; }
+
+/* tooltip */
+#tip { position: fixed; z-index: 60; max-width: 320px; background: var(--bg); color: var(--ink); border: 1px solid var(--rule-strong);
+  border-radius: 8px; padding: 10px 12px; box-shadow: 0 10px 30px var(--shade); pointer-events: none; font-size: 13px;
+  line-height: 1.4; display: grid; gap: 4px; }
+#tip.pinned { pointer-events: auto; }
+#tip .tt { font: 600 14px/1.25 var(--f-display); }
+#tip .row { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+#tip .k { color: var(--muted); }
+#tip .go { margin-top: 4px; justify-self: start; border: 1px solid var(--sim); background: var(--sim); color: #fff; border-radius: 6px;
+  padding: 5px 10px; cursor: pointer; font-weight: 500; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+.chip i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+
+/* paper view */
+.paperview { padding-block: 20px 64px; }
+.crumbs { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.crumbs a, .crumbs button.link { font-size: 14px; }
+.banner { border: 1px solid var(--sim); background: var(--sim-soft); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px;
+  font-size: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; }
+.tab { border: 1px solid var(--rule-strong); background: var(--bg); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 13.5px; }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.flow { display: grid; gap: 0; }
+.stage { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 18px; border: 1px solid var(--rule); border-radius: 10px;
+  background: var(--surface); padding: 16px; scroll-margin-top: 16px; }
+@media (max-width: 760px) { .stage { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+.stage-label h2 { font-size: 19px; display: flex; gap: 8px; align-items: baseline; }
+.stage-label h2 .n { color: var(--muted); font-weight: 400; }
+.stage-label p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.stage-body { display: grid; gap: 12px; min-width: 0; }
+.arrow { height: 26px; display: grid; place-items: center; }
+.arrow::before { content: ""; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent;
+  border-top: 9px solid var(--rule-strong); }
+.box { border: 1px solid var(--rule); border-radius: 7px; background: var(--bg); padding: 12px 14px; min-width: 0; }
+.box.dash { border-style: dashed; }
+.click { cursor: pointer; transition: border-color .12s, box-shadow .12s; }
+.click:hover { border-color: var(--sim); box-shadow: 0 0 0 3px var(--sim-soft); }
+.click.on { border-color: var(--sim); box-shadow: 0 0 0 3px var(--sim-soft); }
+.more { color: var(--link); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+.boxhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; align-items: baseline; margin-bottom: 6px; }
+.boxhead b { font-weight: 600; }
+.cols2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 760px) { .cols2 { grid-template-columns: minmax(0, 1fr); } }
+.stack { display: grid; gap: 12px; }
+.paper-title { font: 600 22px/1.25 var(--f-display); margin: 0 0 4px; }
+.meta { color: var(--muted); font-size: 13.5px; }
+.linkrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rule-strong); border-radius: 6px; padding: 6px 11px;
+  background: var(--bg); color: var(--ink); text-decoration: none; cursor: pointer; font-size: 13.5px; font-weight: 500; }
+.btn:hover { border-color: var(--sim); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.quiet { border-color: transparent; color: var(--link); padding-inline: 4px; }
+.md { font-size: 14px; color: var(--ink-2); }
+.md ul { margin: 4px 0; padding-left: 18px; }
+.md li { margin: 2px 0; }
+.md h4, .md h5 { font: 600 14px var(--f-body); color: var(--ink); margin: 12px 0 4px; }
+.md p { margin: 6px 0; }
+.md hr { border: 0; border-top: 1px solid var(--rule); margin: 10px 0; }
+
+/* experiment diagram: shared stages full width, a split node, one column per group, lines between */
+.design { display: grid; justify-items: center; gap: 0; min-width: 0; padding-block: 6px 4px; }
+/* the boxes under the diagram: full-width rows, so nothing lines up with the group columns above */
+.cols3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.cols3 > .box { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 4px 18px; align-items: baseline; }
+.cols3 > .box .boxhead { margin: 0; }
+@media (max-width: 640px) { .cols3 > .box { grid-template-columns: minmax(0, 1fr); } }
+.vline { width: 1px; height: 16px; background: var(--rule-strong); flex: none; }
+.vline.grow { flex: 1 0 16px; height: auto; }
+.shared-run { display: grid; justify-items: center; width: min(100%, 580px); }
+.split-node { font-size: 12.5px; color: var(--ink-2); border: 1px solid var(--rule-strong); border-radius: 999px; padding: 3px 12px; background: var(--bg); }
+.branches-wrap { width: 100%; overflow-x: auto; }
+.branches { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(150px, 1fr)); column-gap: 18px;
+  min-width: calc(var(--n) * 150px + (var(--n) - 1) * 18px); }
+.branches::before, .branches.merge::after { content: ""; position: absolute; height: 0;
+  left: calc((100% - (var(--n) - 1) * 18px) / (2 * var(--n))); right: calc((100% - (var(--n) - 1) * 18px) / (2 * var(--n))); }
+.branches::before { top: 0; border-top: 1px solid var(--rule-strong); }
+.branches.merge::after { bottom: 0; border-bottom: 1px solid var(--rule-strong); }
+.branch { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.arm-name { display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; text-align: center; line-height: 1.3; padding: 4px 10px; border-radius: 6px; background: var(--sim-soft); color: var(--ink); max-width: 100%; overflow-wrap: anywhere; }
+.stg { display: grid; gap: 2px; text-align: left; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--surface-2);
+  padding: 7px 10px; cursor: pointer; width: 100%; min-width: 0; }
+.stg.noans { border-style: dashed; background: var(--bg); }
+.stg.empty { border-style: dotted; background: transparent; color: var(--muted); }
+.stg:hover, .stg.on { border-color: var(--sim); box-shadow: 0 0 0 3px var(--sim-soft); }
+.stg-lab { font-weight: 600; font-size: 13px; }
+.stg-tag { font-size: 11.5px; color: var(--muted); }
+.design > *, .stack > *, .cols2 > * { min-width: 0; }
+.scr { display: grid; gap: 2px; text-align: left; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface-2);
+  padding: 7px 10px; cursor: pointer; min-width: 0; width: 100%; }
+.scr:hover, .scr.on { border-color: var(--sim); box-shadow: 0 0 0 3px var(--sim-soft); }
+.scr-lab { font-weight: 600; font-size: 13px; }
+.scr-arm { font-weight: 600; font-size: 12.5px; color: var(--ink); }
+.scr-snip { font-size: 12.5px; color: var(--ink-2); line-height: 1.35; overflow-wrap: anywhere; }
+.scr-note { font-size: 11.5px; color: var(--muted); }
+.scr-row { display: grid; grid-template-columns: repeat(var(--n), minmax(112px, 1fr)); gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.split-note { text-align: center; color: var(--muted); font-size: 12.5px; padding: 4px 0 2px; }
+.flow-arrow { height: 14px; display: grid; place-items: center; }
+.flow-arrow::before { content: ""; width: 1px; height: 12px; background: var(--rule-strong); }
+
+/* expanded areas */
+.expand { border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--bg); padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.expand-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.expand-head h3 { font-size: 17px; }
+.textcols { display: grid; grid-template-columns: repeat(var(--n), minmax(220px, 1fr)); gap: 10px; overflow-x: auto; }
+.textcols > div { display: grid; gap: 4px; align-content: start; min-width: 0; }
+pre.txt { white-space: pre-wrap; overflow-wrap: anywhere; font: 12.5px/1.5 var(--f-mono); background: var(--surface); border: 1px solid var(--rule);
+  border-radius: 6px; padding: 10px 12px; margin: 0; max-height: 420px; overflow: auto; color: var(--ink); }
+.claims { display: grid; gap: 8px; }
+.claim { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: start; text-align: left; width: 100%;
+  border: 1px solid var(--rule); border-radius: 7px; background: var(--bg); padding: 10px 12px; }
+.claim.click:hover { border-color: var(--sim); }
+.claim .d { font-size: 13.5px; color: var(--ink-2); }
+.claim .v { text-align: right; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.claim .tag { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.vpaper { color: var(--paper); font-weight: 600; }
+.vsim { color: var(--sim); font-weight: 600; }
+.status { font-size: 12px; color: var(--muted); }
+.fields { display: flex; flex-wrap: wrap; gap: 6px; }
+.field { border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; background: var(--surface); }
+
+/* dumbbells */
+.db { display: grid; gap: 4px; }
+.db-title { font-weight: 600; font-size: 14px; }
+.db-sub { color: var(--muted); font-size: 12.5px; margin-bottom: 2px; }
+.db-row { display: grid; grid-template-columns: minmax(110px, 190px) minmax(120px, 1fr) minmax(150px, auto); gap: 10px; align-items: center;
+  text-align: left; border: 1px solid transparent; border-radius: 6px; padding: 3px 6px; background: none; cursor: pointer; width: 100%; }
+.db-row:hover, .db-row.on { border-color: var(--sim); background: var(--sim-soft); }
+.db-row.sel { border-color: var(--ink); }
+.db-row .l { font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+.db-row .r { font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .db-row { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+.trk { position: relative; height: 22px; display: block; }
+.trk::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--rule); }
+.trk .ln { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--rule-strong); }
+.trk .zr { position: absolute; top: 3px; bottom: 3px; width: 1px; background: var(--rule-strong); }
+.trk .dt { position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, -50%); }
+.trk .dt.p { background: var(--paper); }
+.trk .dt.s { background: var(--sim); }
+.db-axis { display: grid; grid-template-columns: minmax(110px, 190px) minmax(120px, 1fr) minmax(150px, auto); gap: 10px; padding: 0 6px; }
+.ticks { position: relative; height: 16px; }
+.ticks span { position: absolute; transform: translateX(-50%); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.ticks span.first { transform: none; }
+.ticks span.last { transform: translateX(-100%); }
+@media (max-width: 560px) { .db-axis { display: none; } }
+.keyrow { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--ink-2); }
+
+/* participants (unit dot plots) */
+.dots svg { width: 100%; display: block; overflow: visible; }
+.dots .glab { fill: var(--ink); font: 600 12.5px var(--f-body); }
+.dots .gsub { fill: var(--muted); font: 11.5px var(--f-body); }
+.dots .clab { fill: var(--ink-2); font: 11px var(--f-body); }
+.dots .base { stroke: var(--rule-strong); }
+.pdot { fill: var(--sim); cursor: pointer; }
+.pdot.hl { fill: var(--ink); }
+.pdot.sel { fill: var(--bg); stroke: var(--ink); stroke-width: 1.8; }
+.controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.controls select { max-width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--rule-strong); background: var(--bg); color: var(--ink); font: inherit; font-size: 13.5px; }
+.cap { color: var(--muted); font-size: 12.5px; margin: 0; }
+
+/* chat */
+.bubbles { display: grid; gap: 8px; }
+.bub { max-width: 88%; border-radius: 12px; padding: 9px 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.45; }
+.bub.E { background: var(--surface-2); border-top-left-radius: 4px; justify-self: start; }
+.bub.R { background: var(--sim); color: #fff; border-top-right-radius: 4px; justify-self: end; }
+.bub.S { background: var(--bg); border: 1px dashed var(--rule-strong); max-width: 100%; color: var(--ink-2); font-size: 13px; }
+.who { font: 500 11px var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.who.R { justify-self: end; }
+.rec { justify-self: end; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 92%; }
+.rec .field { background: var(--bg); }
+.rec .field.hot { border-color: var(--paper); background: var(--paper-soft); }
+details.call { border: 1px solid var(--rule); border-radius: 7px; background: var(--bg); }
+details.call > summary { cursor: pointer; padding: 8px 12px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; list-style: none; }
+details.call > summary::-webkit-details-marker { display: none; }
+details.call > summary::before { content: "▸"; color: var(--muted); }
+details.call[open] > summary::before { content: "▾"; }
+details.call > .in { padding: 0 12px 12px; display: grid; gap: 8px; }
+details.mini { justify-self: end; max-width: 92%; font-size: 12.5px; }
+details.mini > summary { cursor: pointer; color: var(--link); text-align: right; }
+details.mini[open] { justify-self: stretch; max-width: 100%; }
+.okchip { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--rule-strong); }
+.okchip.pass { border-color: var(--agree); color: var(--ink); }
+.okchip.fail { border-color: var(--disagree); }
+
+/* drawer */
+#drawer { position: fixed; z-index: 50; top: 0; right: 0; bottom: 0; width: min(680px, 100vw); background: var(--bg); border-left: 1px solid var(--rule-strong);
+  box-shadow: -12px 0 40px var(--shade); display: grid; grid-template-rows: auto minmax(0, 1fr); }
+#drawer header { display: flex; justify-content: space-between; gap: 12px; align-items: start; border-bottom: 1px solid var(--rule);
+  padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 12px 18px; }
+#drawer header h2 { font-size: 18px; }
+#drawer header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+#drawer .body { overflow: auto; padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) 18px;
+  display: grid; gap: 12px; align-content: start; }
+#scrim { position: fixed; inset: 0; z-index: 49; background: var(--shade); }
+.x { border: 1px solid var(--rule-strong); background: var(--bg); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.loading, .err { color: var(--muted); padding: 24px 0; }
+.err { color: var(--disagree); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">MISR Explorer</a>
+    <span class="brand-sub">Each result in Figure 4B, traced from the published paper to every simulated conversation</span>
+  </div>
+</header>
+<main id="app" class="wrap"><div class="loading">Loading Figure 4B…</div></main>
+<div id="scrim" hidden></div>
+<aside id="drawer" hidden aria-live="polite">
+  <header><div><h2 id="dr-title"></h2><p id="dr-sub"></p></div><button class="x" data-act="close" aria-label="Close">Close</button></header>
+  <div class="body" id="dr-body"></div>
+</aside>
+<div id="tip" hidden role="tooltip"></div>
+
+<script>
+"use strict";
+const app = document.getElementById("app");
+const tip = document.getElementById("tip");
+const MINUS = "−";
+const LIM = 40;
+const DIRS = {
+  agree: { label: "sign agrees", short: "same direction", color: "var(--agree)" },
+  disagree: { label: "sign disagrees", short: "opposite direction", color: "var(--disagree)" },
+  sim_flat: { label: "paper outside the ±2% band, simulation inside it", short: "paper finds an effect, simulation within ±2%", color: "var(--simflat)" },
+  flat: { label: "paper inside the ±2% no-effect band", short: "paper's effect within ±2% (no effect)", color: "var(--flat)" },
+};
+const DRAW_ORDER = ["flat", "sim_flat", "agree", "disagree"];
+const CALL_NAMES = {
+  summarize_experiment_and_results: "Read the paper and summarize every experiment and result",
+  detect_study_type: "Decide whether it is a survey or an incentivized experiment",
+  convert_summary_to_experiment_catalog: "List the experiments",
+  convert_summary_to_survey_items: "List the survey questions",
+  convert_summary_to_experiment_spec: "Write the experiment specification",
+  extract_design_facts: "Record the design facts",
+  extract_axis_inventory: "List what differs between groups",
+  extract_stage_inventory: "List the stages participants go through",
+  convert_summary_to_reported_results_spec: "Write down the results the paper reports",
+  extract_analysis_semantics: "Record how each result is computed",
+  contextualize_reducto_outputs: "Read the paper's tables",
+  design_histogram_transformations: "Plan how answers map onto the paper's categories",
+};
+const S = { index: null, hidden: new Set(), cur: null, plots: [], trials: new Map() };
+
+/* ---------- helpers ---------- */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const cap = (s) => { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); };
+const hum = (s) => String(s ?? "").replace(/^condition_id=/, "").replace(/_+/g, " ").trim();
+const shortField = (f) => String(f || "").replace(/^q\d*[a-z]?_/, "").replace(/_+/g, " ");
+function sgn(v, d = 1) { if (v == null || isNaN(v)) return "–"; const s = Math.abs(v).toFixed(d); return (v > 0 ? "+" : v < 0 ? MINUS : "") + s; }
+function fnum(v) {
+  if (v == null || v === "") return "–";
+  if (typeof v !== "number") return String(v);
+  const a = Math.abs(v), d = a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 3;
+  return String(+v.toFixed(d)).replace("-", MINUS);
+}
+function fclaim(c, v) {
+  if (v == null) return "–";
+  if ((c.agg === "proportion" || c.agg === "share") && Math.abs(v) <= 1) return Math.round(v * 100) + "%";
+  return fnum(v);
+}
+function selLabel(s) {
+  if (s == null) return "";
+  s = String(s);
+  if (s === "model reference") return "the reference group";
+  return s.split(/ \+ | \| /).map((part) => part.replace(/^condition_id=/, "").split(" / ").map((kv) =>
+    hum(kv.includes("=") ? kv.split("=").slice(1).join("=") : kv).replace(/[\[\]']/g, "")).join(" / ")).join(" + ");
+}
+function snip(text, n = 110) {
+  let t = String(text || "").replace(/^Please complete this part of the study\.\s*/i, "");
+  t = t.split(/\n\s*How To Respond/i)[0];
+  t = t.replace(/^\s*-\s*/gm, "").replace(/\s+/g, " ").trim();
+  return t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t;
+}
+const cache = new Map();
+function getJSON(url) {
+  if (!cache.has(url)) {
+    const p = fetch(url).then(async (r) => {
+      if (!r.ok) throw new Error(`Could not load ${url} (${r.status}).`);
+      let buf = new Uint8Array(await r.arrayBuffer());
+      if (url.endsWith(".b64.txt")) {   // gzip stored as base64 text (artifacts serve text, not .gz)
+        const bin = atob(new TextDecoder().decode(buf).trim());
+        buf = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      }
+      if (buf[0] === 0x1f && buf[1] === 0x8b) {
+        if (typeof DecompressionStream === "undefined") throw new Error("This browser cannot unpack the compressed conversation files. Try a current Chrome, Safari or Firefox.");
+        const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+        return JSON.parse(await new Response(stream).text());
+      }
+      return JSON.parse(new TextDecoder().decode(buf));
+    });
+    p.catch(() => cache.delete(url));
+    cache.set(url, p);
+  }
+  return cache.get(url);
+}
+function md(src) {
+  const lines = String(src || "").split("\n");
+  let out = [], list = false;
+  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  for (const raw of lines) {
+    const l = raw.trimEnd();
+    const m = l.match(/^(\s*)[-*] (.*)$/);
+    if (m) { if (!list) { out.push("<ul>"); list = true; } out.push(`<li style="margin-left:${Math.min(m[1].length, 8) * 6}px">${inline(m[2])}</li>`); continue; }
+    if (list) { out.push("</ul>"); list = false; }
+    if (/^#{1,6} /.test(l)) { out.push(`<h4>${inline(l.replace(/^#+ /, ""))}</h4>`); continue; }
+    if (/^-{3,}$/.test(l.trim())) { out.push("<hr>"); continue; }
+    if (l.trim()) out.push(`<p>${inline(l)}</p>`);
+  }
+  if (list) out.push("</ul>");
+  return out.join("");
+}
+function designSummary(summary) {
+  const m = String(summary || "").match(/##[^\n]*design summary[^\n]*\n([\s\S]*?)(?=\n##|\n---|$)/i);
+  const body = m ? m[1] : String(summary || "").split(/\n---/)[0];
+  return body.split("\n").filter((l) => /^\s{0,1}[-*] /.test(l) && !/:\**\s*$/.test(l)).slice(0, 6).join("\n") || body.slice(0, 600);
+}
+
+/* ---------- tooltip ---------- */
+function showTip(html, x, y, pinned = false) {
+  tip.innerHTML = html; tip.hidden = false; tip.classList.toggle("pinned", pinned);
+  const r = tip.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+  let left = x + 14, top = y + 14;
+  if (left + r.width > vw - 8) left = Math.max(8, x - r.width - 14);
+  if (top + r.height > vh - 8) top = Math.max(8, y - r.height - 14);
+  tip.style.left = left + "px"; tip.style.top = top + "px";
+}
+function hideTip() { tip.hidden = true; tip.classList.remove("pinned"); }
+
+/* ---------- hub ---------- */
+function renderHub() {
+  const I = S.index, f = I.fit;
+  const counts = {}; for (const d of DRAW_ORDER) counts[d] = I.points.filter((p) => p.dir === d).length;
+  const outside = I.points.filter((p) => Math.abs(p.x) > LIM || Math.abs(p.y) > LIM).length;
+  app.innerHTML = `
+  <section class="hub">
+    <div class="hub-head">
+      <p class="eyebrow">Figure 4B · Treatment effects</p>
+      <h1>Reported against simulated treatment effects</h1>
+      <p class="lede">Each dot is one treatment effect: how far a paper's treatment moved an answer (across) and how far it moved the simulated participants' answer (up), each as a share of the answer scale. Point at (or tap) a dot to see what it is, then open it to follow it back through the paper, the simulation and every conversation behind it.</p>
+    </div>
+    <div class="hub-grid">
+      <figure class="scatter-wrap"><div id="scatter"></div></figure>
+      <div class="side">
+        <div class="statbox">
+          <span class="small">Best fit through the origin</span>
+          <span class="big num">slope ${f.slope.toFixed(2)}</span>
+          <span class="small num">95% range ${f.ci[0].toFixed(2)}–${f.ci[1].toFixed(2)} · r = ${f.r.toFixed(2)} · ${f.n_points} effects from ${f.n_papers} papers</span>
+        </div>
+        <div class="legend" role="group" aria-label="Show or hide each verdict">
+          ${["agree", "disagree", "sim_flat", "flat"].map((d) => `
+            <button class="leg ${S.hidden.has(d) ? "off" : ""}" data-act="legend" data-dir="${d}" aria-pressed="${!S.hidden.has(d)}">
+              <span class="sw" style="background:${DIRS[d].color}"></span><span class="leg-label">${esc(DIRS[d].label)}</span><span class="ct">${counts[d]}</span>
+            </button>`).join("")}
+        </div>
+        <div class="finder">
+          <label for="find">Find a paper</label>
+          <input id="find" type="search" placeholder="Title words or paper number" autocomplete="off">
+          <ul id="find-list"></ul>
+        </div>
+        <div class="notes">
+          <p>Grey bands mark effects within ±2% of the scale, counted as no effect. The dashed line is perfect agreement; the black line is the best fit.</p>
+          <p>${outside} effects lie beyond ±${LIM}% and are drawn as rings on the edge. ${f.removed_collapsed} effects whose two simulated groups each gave one single answer are left out, as in the paper.</p>
+        </div>
+      </div>
+    </div>
+  </section>`;
+  drawScatter();
+  fillFinder("");
+}
+function fillFinder(q) {
+  const list = document.getElementById("find-list"); if (!list) return;
+  q = q.trim().toLowerCase();
+  const ps = S.index.papers.filter((p) => !q || p.pid.includes(q) || String(p.title).toLowerCase().includes(q))
+    .sort((a, b) => String(a.title).localeCompare(String(b.title)));
+  list.innerHTML = ps.slice(0, q ? 12 : 71).map((p) => `<li><button data-act="paper" data-pid="${p.pid}">
+    <span class="t">${esc(p.title)}</span><span class="m">${esc(p.pid)} · ${esc(p.year ?? "")}${p.journal ? " · " + esc(p.journal) : ""} · ${p.n_points} effect${p.n_points === 1 ? "" : "s"}</span></button></li>`).join("")
+    || `<li class="m" style="padding:6px 8px;color:var(--muted)">No paper matches.</li>`;
+}
+function drawScatter() {
+  const el = document.getElementById("scatter");
+  const W = 600, H = 600, m = { l: 58, r: 14, t: 12, b: 52 };
+  const X = (v) => m.l + (v + LIM) / (2 * LIM) * (W - m.l - m.r);
+  const Y = (v) => H - m.b - (v + LIM) / (2 * LIM) * (H - m.t - m.b);
+  const ticks = [-40, -30, -20, -10, 0, 10, 20, 30, 40];
+  const slope = S.index.fit.slope, xe = Math.min(LIM, LIM / Math.abs(slope));
+  const pts = S.index.points.map((p) => ({ ...p, cx: X(Math.max(-LIM, Math.min(LIM, p.x))), cy: Y(Math.max(-LIM, Math.min(LIM, p.y))),
+    edge: Math.abs(p.x) > LIM || Math.abs(p.y) > LIM }));
+  S.pts = pts;
+  const pid2title = Object.fromEntries(S.index.papers.map((p) => [p.pid, p]));
+  S.pid2paper = pid2title;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter plot of ${pts.length} treatment effects, reported against simulated">
+    <g class="axis">${ticks.map((t) => `<line class="gridline" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${H - m.b}"/>
+      <line class="gridline" y1="${Y(t)}" y2="${Y(t)}" x1="${m.l}" x2="${W - m.r}"/>
+      <text x="${X(t)}" y="${H - m.b + 16}" text-anchor="middle">${t < 0 ? MINUS + Math.abs(t) : t}</text>
+      <text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${t < 0 ? MINUS + Math.abs(t) : t}</text>`).join("")}</g>
+    <rect x="${X(-2)}" y="${m.t}" width="${X(2) - X(-2)}" height="${H - m.t - m.b}" fill="var(--band)" opacity=".9"/>
+    <rect x="${m.l}" y="${Y(2)}" width="${W - m.l - m.r}" height="${Y(-2) - Y(2)}" fill="var(--band)" opacity=".9"/>
+    <line class="zero" x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${H - m.b}"/><line class="zero" y1="${Y(0)}" y2="${Y(0)}" x1="${m.l}" x2="${W - m.r}"/>
+    <line x1="${X(-LIM)}" y1="${Y(-LIM)}" x2="${X(LIM)}" y2="${Y(LIM)}" stroke="var(--muted)" stroke-dasharray="5 4" stroke-width="1.2"/>
+    <line x1="${X(-xe)}" y1="${Y(-xe * slope)}" x2="${X(xe)}" y2="${Y(xe * slope)}" stroke="var(--ink)" stroke-width="2"/>
+    <text class="axis-title" x="${(m.l + W - m.r) / 2}" y="${H - 12}" text-anchor="middle">Reported treatment effect (% of response scale)</text>
+    <text class="axis-title" transform="translate(16 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">Simulated treatment effect (% of response scale)</text>
+    <g id="pts">`;
+  for (const d of DRAW_ORDER) for (const p of pts.filter((q) => q.dir === d))
+    svg += `<circle class="pt d-${d}${p.edge ? " edge" : ""}" data-id="${p.id}" data-pid="${p.pid}" cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="4.3" style="fill:${DIRS[d].color}${p.edge ? ";stroke:" + DIRS[d].color : ""}"/>`;
+  svg += `</g><circle class="ring" id="ring" r="7.5" cx="-20" cy="-20"/></svg>`;
+  el.innerHTML = svg;
+  const s = el.querySelector("svg");
+  for (const d of S.hidden) s.classList.add("hide-" + d);
+  let hover = null;
+  const nearest = (ev) => {
+    const pt = s.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const loc = pt.matrixTransform(s.getScreenCTM().inverse());
+    const scale = W / s.getBoundingClientRect().width;
+    let best = null, bd = (ev.pointerType === "mouse" ? 11 : 20) * scale;
+    for (const p of pts) {
+      if (S.hidden.has(p.dir)) continue;
+      const dd = Math.hypot(p.cx - loc.x, p.cy - loc.y);
+      if (dd < bd) { bd = dd; best = p; }
+    }
+    return best;
+  };
+  const setHover = (p, ev, pinned) => {
+    hover = p;
+    const ring = s.querySelector("#ring");
+    s.querySelectorAll(".pt.same").forEach((c) => c.classList.remove("same"));
+    if (!p) { s.classList.remove("focus"); ring.setAttribute("cx", -20); ring.setAttribute("cy", -20); hideTip(); return; }
+    s.classList.add("focus");
+    s.querySelectorAll(`.pt[data-pid="${p.pid}"]`).forEach((c) => c.classList.add("same"));
+    ring.setAttribute("cx", p.cx); ring.setAttribute("cy", p.cy);
+    const P = S.pid2paper[p.pid] || {};
+    const nSame = pts.filter((q) => q.pid === p.pid).length;
+    showTip(`<div class="tt">${esc(P.title || p.pid)}</div>
+      <div class="row"><span class="k">${esc(P.year ?? "")}${P.journal ? " · " + esc(P.journal) : ""} · paper ${esc(p.pid)}</span></div>
+      <div class="row"><span class="k">Question</span><span>${esc(shortField(p.outcome))}</span></div>
+      <div class="row"><span class="k">Compares</span><span>${esc(selLabel(p.cmp))} with ${esc(selLabel(p.ref))}${p.sub ? " (a subgroup)" : ""}</span></div>
+      <div class="row num"><span class="vpaper">paper ${sgn(p.x)}</span><span class="vsim">simulation ${sgn(p.y)}</span><span class="k">% of scale</span></div>
+      <span class="chip"><i style="background:${DIRS[p.dir].color}"></i>${esc(DIRS[p.dir].short)}</span>
+      ${p.edge ? `<span class="k">Beyond the ±${LIM}% window; drawn on its edge.</span>` : ""}
+      ${nSame > 1 ? `<span class="k">The other ${nSame - 1} dot${nSame > 2 ? "s" : ""} from this paper stay lit.</span>` : ""}
+      ${pinned ? `<button class="go" data-act="paper" data-pid="${p.pid}" data-pt="${p.id}">Open this paper</button>` : `<span class="k">Click to open the paper.</span>`}`,
+      ev.clientX, ev.clientY, pinned);
+  };
+  let lastType = "mouse";
+  s.addEventListener("pointerdown", (ev) => { lastType = ev.pointerType || "mouse"; });
+  s.addEventListener("pointermove", (ev) => { if (ev.pointerType !== "mouse") return; const p = nearest(ev); if (p !== hover) setHover(p, ev); else if (p) showTip(tip.innerHTML, ev.clientX, ev.clientY); });
+  s.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse") setHover(null); });
+  s.addEventListener("click", (ev) => {
+    const p = nearest(Object.assign({ pointerType: lastType }, { clientX: ev.clientX, clientY: ev.clientY }));
+    if (!p) { setHover(null); return; }
+    if (lastType === "mouse" || lastType === "pen") go(`p${p.pid}-pt${p.id}`);
+    else setHover(p, ev, true);   // touch: first tap shows the card with an Open button
+  });
+}
+
+/* ---------- paper view ---------- */
+async function renderPaper(r) {
+  hideTip();
+  app.innerHTML = `<div class="loading">Loading paper ${esc(r.pid)}…</div>`;
+  let P;
+  try { P = await getJSON(`data/papers/${r.pid}.json`); }
+  catch (err) { app.innerHTML = `<p class="err">${esc(err.message)}</p><p><a href="#">Back to Figure 4B</a></p>`; return; }
+  let ei = r.exp;
+  if (ei == null && r.pt != null) ei = P.experiments.findIndex((e) => e.effects.some((p) => p.id === r.pt));
+  if (ei == null || ei < 0 || !P.experiments[ei]) ei = P.experiments.reduce((b, e, i) => (e.effects.length > P.experiments[b].effects.length ? i : b), 0);
+  const e = P.experiments[ei];
+  const pt = r.pt != null ? e.effects.find((p) => p.id === r.pt) : null;
+  S.cur = { P, ei, e, pt, open: {}, field: pt ? pt.outcome : null,
+            sim: e.example && e.example.trial != null ? { a: e.example.arm, t: e.example.trial } : null };
+  if (pt) S.cur.open.analysis = "effect-" + pt.id;
+  drawPaper();
+  window.scrollTo(0, 0);
+}
+function drawPaper() {
+  const { P, e, pt } = S.cur;
+  const tabs = P.experiments.length > 1 ? `<div class="tabs" role="tablist" aria-label="Experiments in this paper">${P.experiments.map((x, i) =>
+    `<button class="tab" role="tab" aria-selected="${i === S.cur.ei}" data-act="exp" data-i="${i}">${esc(cap(x.label))}</button>`).join("")}</div>` : "";
+  const banner = pt ? `<div class="banner"><span>You came from the Figure 4B dot for <b>${esc(armsLabel(e, pt, "a"))}</b> against <b>${esc(armsLabel(e, pt, "b"))}</b> on <b>${esc(shortField(pt.outcome))}</b>: paper ${sgn(pt.x)}, simulation ${sgn(pt.y)}.</span><button class="btn quiet" data-act="jump" data-to="st-analysis">Its data is open under Analysis ↓</button></div>` : "";
+  app.innerHTML = `<div class="paperview">
+    <nav class="crumbs"><a href="#">← Figure 4B</a><span class="meta">Paper ${esc(P.pid)}${P.experiments.length > 1 ? ` · ${P.experiments.length} experiments` : ""}</span></nav>
+    ${banner}${tabs}
+    <div class="flow">
+      ${stageWrap("paper")}<div class="arrow"></div>
+      ${stageWrap("extraction")}<div class="arrow"></div>
+      ${stageWrap("simulation")}<div class="arrow"></div>
+      ${stageWrap("analysis")}<div class="arrow"></div>
+      ${stageWrap("verification")}
+    </div></div>`;
+  afterRender();
+}
+function stageWrap(name) { return `<section class="stage" id="st-${name}">${stageInner(name)}</section>`; }
+function drawStage(name) {
+  const el = document.getElementById("st-" + name); if (!el) return;
+  el.innerHTML = stageInner(name); afterRender();
+}
+const LABELS = {
+  paper: ["", "The paper", "What was published."],
+  extraction: ["1", "Extraction", "The paper written down as a specification, before anything was simulated."],
+  simulation: ["2", "Simulation", ""],
+  analysis: ["3", "Analysis", "The paper's own results, re-computed on the simulated participants."],
+  verification: ["4", "Verification", "An audit of the specification against the paper, made without seeing any simulated answer."],
+};
+function stageInner(name) {
+  const [n, t, sub] = LABELS[name];
+  const e = S.cur.e;
+  const subText = name === "simulation" ? `${e.arms[0] ? e.arms[0].n : 0} simulated participants per group, each answering as one sampled person.` : sub;
+  const open = S.cur.open[name];
+  const body = { paper: paperBody, extraction: extractionBody, simulation: simulationBody, analysis: analysisBody, verification: verificationBody }[name]();
+  const ex = open ? `<div class="expand" id="ex-${name}">${expandBody(name, open)}</div>` : "";
+  return `<div class="stage-label"><h2>${n ? `<span class="n">${n}</span>` : ""}${t}</h2><p>${esc(subText)}</p></div>
+    <div class="stage-body">${body}${ex}</div>`;
+}
+function toggleOpen(stage, key) {
+  S.cur.open[stage] = S.cur.open[stage] === key ? null : key;
+  drawStage(stage);
+  const ex = document.getElementById("ex-" + stage);
+  if (ex) ex.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+const isOn = (stage, key) => S.cur.open[stage] === key ? " on" : "";
+
+function paperBody() {
+  const P = S.cur.P;
+  const link = P.oa_pdf || P.doi;
+  return `<div class="box">
+    <h3 class="paper-title">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(P.title)}</a>` : esc(P.title)}</h3>
+    <div class="meta">${[P.journal, P.year, P.cites != null ? `${P.cites} citations` : null].filter(Boolean).map(esc).join(" · ")}</div>
+    <div class="md" style="margin-top:8px">${md(designSummary(P.summary))}</div>
+    <div class="linkrow">
+      ${P.oa_pdf ? `<a class="btn primary" href="${esc(P.oa_pdf)}" target="_blank" rel="noopener">Read the paper (PDF) ↗</a>` : ""}
+      ${P.doi ? `<a class="btn" href="${esc(P.doi)}" target="_blank" rel="noopener">Publisher page ↗</a>` : ""}
+      <button class="btn quiet${isOn("paper", "summary")}" data-act="toggle" data-stage="paper" data-key="summary">${S.cur.open.paper ? "Hide" : "Show"} the extraction's full summary of the paper</button>
+    </div>
+    <p class="cap" style="margin-top:8px">${P.license
+      ? `Published under a ${esc(P.license)} license. The paper's text that the models were sent appears in full in the extraction calls below.`
+      : "Not under an open license, so the paper's text that the models were sent is left out of the extraction calls below; the experiment materials participants were shown are kept."}
+      The paper itself opens at the publisher; this site does not host it.</p>
+  </div>`;
+}
+function claimCounts(e) {
+  const nums = e.claims.filter((c) => c.type === "number"), tests = e.claims.filter((c) => c.type === "test");
+  const comp = e.claims.filter((c) => c.status === "computed").length;
+  return { nums, tests, comp };
+}
+function extractionBody() {
+  const e = S.cur.e, { nums, tests, comp } = claimCounts(e);
+  const q = e.fields.filter((f) => !f.derived).length;
+  const ns = e.screens.length;
+  return `<div class="box dash"><div class="boxhead"><b>The experiment</b><span class="meta">${e.arms.length} group${e.arms.length === 1 ? "" : "s"} · ${ns} stage${ns === 1 ? "" : "s"} · click a stage to read exactly what each group saw</span></div>
+      <div class="design">${designHTML(e)}</div></div>
+    <div class="cols3">
+      <div class="box click${isOn("extraction", "spec")}" role="button" tabindex="0" data-act="toggle" data-stage="extraction" data-key="spec">
+        <div class="boxhead"><b>Also written down before the simulation</b><span class="more">${S.cur.open.extraction === "spec" ? "Less" : "More"}</span></div>
+        <div class="md">Who the participants were (${esc(e.persona.role || "a respondent")}), the ${q} question${q === 1 ? "" : "s"} each participant answers with the answers each allows, and every question's wording.</div>
+      </div>
+      <div class="box click${isOn("extraction", "claims")}" role="button" tabindex="0" data-act="toggle" data-stage="extraction" data-key="claims">
+        <div class="boxhead"><b>${e.claims.length} claims, the results the paper reports</b><span class="more">${S.cur.open.extraction === "claims" ? "Less" : "See them"}</span></div>
+        <div class="md"><b>${nums.length} number${nums.length === 1 ? "" : "s"}</b>: group means, shares or model estimates.<br><b>${tests.length} test${tests.length === 1 ? "" : "s"}</b>: whether a difference is significant.<br>${comp} of ${e.claims.length} could be re-computed from the simulated data.</div>
+      </div>
+      <div class="box click" role="button" tabindex="0" data-act="extraction">
+        <div class="boxhead"><b>How the paper was read</b><span class="more">Open ↗</span></div>
+        <div class="md">The ${S.cur.P.n_extraction_calls} LLM calls that wrote this specification, each with what it was given and what it returned.</div>
+      </div>
+    </div>`;
+}
+function stageBox(e, s, i, k) {   // k: the group's index, or null for a stage every group shares
+  const text = k == null ? s.texts.find(Boolean) : s.texts[k];
+  const tags = [];
+  if (k == null && e.arms.length > 1) tags.push("same for all groups");
+  if (s.asks === false) tags.push("shown only, no answer asked");
+  return `<button class="stg${s.asks === false ? " noans" : ""}${text ? "" : " empty"}${isOn("extraction", "screen-" + i)}" data-act="toggle" data-stage="extraction" data-key="screen-${i}">
+    <span class="stg-lab">${esc(cap(s.label))}</span>${tags.length ? `<span class="stg-tag">${tags.map(esc).join(" · ")}</span>` : ""}
+    <span class="scr-snip">${text ? esc(snip(text, k == null ? 150 : 100)) : "<i>no such stage for this group</i>"}</span></button>`;
+}
+function designHTML(e) {
+  // the stages in order, grouped into runs: shared (every group reads the same text) or per group.
+  // A per-group run branches into one column per group; a shared run after it joins the columns again.
+  const n = e.arms.length, runs = [];
+  e.screens.forEach((s, i) => {
+    const kind = n === 1 || s.shared ? "shared" : "arm";
+    if (!runs.length || runs[runs.length - 1].kind !== kind) runs.push({ kind, idx: [] });
+    runs[runs.length - 1].idx.push(i);
+  });
+  let out = "", split = false;
+  runs.forEach((r, ri) => {
+    const next = runs[ri + 1];
+    if (ri) out += `<div class="vline"></div>`;
+    if (r.kind === "shared") {
+      out += `<div class="shared-run">${r.idx.map((i, j) => (j ? `<div class="vline"></div>` : "") + stageBox(e, e.screens[i], i, null)).join("")}</div>`;
+      return;
+    }
+    out += `<div class="split-node">${split ? `each of the ${n} groups continues` : `random split into ${n} groups`}</div><div class="vline"></div>`;
+    split = true;
+    // one height for every group name, so each column's stages start on the same line
+    const nameLines = Math.min(4, Math.max(...e.arms.map((a) => Math.ceil(String(a.label).length / 18))));
+    out += `<div class="branches-wrap"><div class="branches${next ? " merge" : ""}" style="--n:${n}">${e.arms.map((a, k) =>
+      `<div class="branch"><div class="vline"></div><div class="arm-name" style="min-height:calc(${nameLines} * 1.3em + 8px)">${esc(a.label)}</div>${r.idx.map((i) =>
+        `<div class="vline"></div>${stageBox(e, e.screens[i], i, k)}`).join("")}${next ? `<div class="vline grow"></div>` : ""}</div>`).join("")}</div></div>`;
+  });
+  if (!split && n > 1) out += `<p class="cap" style="margin-top:10px;text-align:center">${n} groups, assigned at random. Every stage reads the same, so the groups differ only in what is carried in each participant's record.</p>`;
+  return out;
+}
+function simField(e) {   // the question the dots are sorted by: the one chosen, else the first one a claim uses
+  const f = S.cur.field && e.data.v[S.cur.field] ? S.cur.field
+    : (e.fields.find((x) => e.claims.some((c) => c.field === x.f)) || e.fields[0] || {}).f;
+  S.cur.field = f;
+  return f;
+}
+let pendingConvo = false;
+function simulationBody() {
+  const e = S.cur.e, f = simField(e), demo = demographics(e);
+  queuePlot("dots-sim", f, e.arms.map((a, i) => ({ label: a.label, arms: [i] })));
+  pendingConvo = true;
+  return `<div class="box stack">
+      <div class="boxhead"><b>Answers by group</b>
+        <span class="controls"><label for="fieldsel" class="meta">Question</label><select id="fieldsel" data-change="field">${e.fields.map((x) =>
+          `<option value="${esc(x.f)}" ${x.f === f ? "selected" : ""}>${esc(shortField(x.f))}${x.derived ? " (derived)" : ""}</option>`).join("")}</select></span></div>
+      <p class="cap" id="fieldcap" style="margin-top:-6px">${esc((e.fields.find((x) => x.f === f) || {}).label || "")}</p>
+      <div class="dots" id="dots-sim"></div>
+      <p class="cap">Each dot is one simulated participant, in the column of their answer. Click a dot to read that participant's conversation below.${demo ? " " + esc(demo) : ""}</p>
+    </div>
+    <div class="box" id="sim-convo">
+      <div class="boxhead"><b>Participant conversation</b><span class="meta" id="sim-convo-who"></span></div>
+      <div id="sim-convo-body"><p class="loading">Loading the conversation…</p></div>
+    </div>`;
+}
+function armsLabel(e, p, side) {
+  const arms = side === "a" ? p.arms_a : p.arms_b;
+  if (arms && arms.length) return arms.map((i) => e.arms[i] ? e.arms[i].label : "?").join(" + ");
+  return selLabel(side === "a" ? p.cmp : p.ref);
+}
+function analysisBody() {
+  const e = S.cur.e, open = S.cur.open.analysis;
+  const lv = e.levels || [], ef = e.effects || [];
+  const claimBy = Object.fromEntries(e.claims.map((c) => [c.id, c]));
+  let html = "";
+  if (lv.length) {
+    html += `<div class="db"><div class="db-title">${lv.length} condition mean${lv.length === 1 ? "" : "s"}</div>
+      <div class="db-sub">One group's average answer, as a share of the answer scale (Figure 4A)</div>
+      ${dbAxis([0, 25, 50, 75, 100], 0, 100, (t) => t + "%")}
+      ${lv.map((l) => { const c = claimBy[l.tid] || {};
+        return `<button class="db-row${open === "level-" + l.tid ? " on" : ""}" data-act="toggle" data-stage="analysis" data-key="level-${esc(l.tid)}">
+          <span class="l">${esc(c.group || hum(l.tid))}</span>${dbSvg(l.x, l.y, 0, 100)}
+          <span class="r num"><span class="vpaper">paper ${fnum(l.x)}%</span> · <span class="vsim">simulation ${fnum(l.y)}%</span></span></button>`; }).join("")}</div>`;
+  }
+  if (ef.length) {
+    const M = Math.max(10, Math.ceil(Math.max(...ef.map((p) => Math.max(Math.abs(p.x), Math.abs(p.y)))) / 10) * 10);
+    const ticks = M <= 20 ? [-M, -M / 2, 0, M / 2, M] : [-M, -M / 2, 0, M / 2, M].map(Math.round);
+    html += `<div class="db"><div class="db-title">${ef.length} treatment effect${ef.length === 1 ? "" : "s"}</div>
+      <div class="db-sub">A group's average minus its reference group's, as a share of the answer scale (Figure 4B)</div>
+      ${dbAxis(ticks, -M, M, (t) => (t > 0 ? "+" : t < 0 ? MINUS : "") + Math.abs(t))}
+      ${ef.map((p) => `<button class="db-row${open === "effect-" + p.id ? " on" : ""}${S.cur.pt && S.cur.pt.id === p.id ? " sel" : ""}" data-act="toggle" data-stage="analysis" data-key="effect-${p.id}">
+          <span class="l">${esc(armsLabel(e, p, "a"))} <span class="meta">vs ${esc(armsLabel(e, p, "b"))}</span><br><span class="meta">${esc(shortField(p.outcome))}</span></span>
+          ${dbSvg(p.x, p.y, -M, M, true)}
+          <span class="r num"><span class="vpaper">paper ${sgn(p.x)}</span> · <span class="vsim">sim ${sgn(p.y)}</span><br><span class="chip"><i style="background:${DIRS[p.dir].color}"></i>${esc(DIRS[p.dir].short)}</span></span></button>`).join("")}</div>`;
+  }
+  if (!lv.length && !ef.length) html += `<p class="cap">No result from this experiment is drawn in Figure 4A or 4B. Its results are listed below.</p>`;
+  html += `<div class="keyrow"><span class="chip"><i style="background:var(--paper)"></i>paper</span><span class="chip"><i style="background:var(--sim)"></i>simulation</span>
+    <span>Click a row to see the simulated answers behind it.</span>
+    <button class="btn${open === "results" ? " on" : ""}" data-act="toggle" data-stage="analysis" data-key="results">All ${e.claims.length} results the paper reports</button></div>`;
+  return `<div class="box stack">${html}</div>`;
+}
+function dbAxis(ticks, lo, hi, fmt) {
+  const X = (v) => (v - lo) / (hi - lo) * 100;
+  return `<div class="db-axis" aria-hidden="true"><span></span><div class="ticks">${ticks.map((t) =>
+    `<span class="${t === lo ? "first" : t === hi ? "last" : ""}" style="left:${X(t)}%">${fmt(t)}</span>`).join("")}</div><span></span></div>`;
+}
+function dbSvg(a, b, lo, hi, zero) {
+  const X = (v) => Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
+  return `<span class="trk" aria-hidden="true">${zero ? `<i class="zr" style="left:${X(0)}%"></i>` : ""}
+    <i class="ln" style="left:${Math.min(X(a), X(b))}%;width:${Math.abs(X(b) - X(a))}%"></i>
+    <i class="dt p" style="left:${X(a)}%"></i><i class="dt s" style="left:${X(b)}%"></i></span>`;
+}
+function verificationBody() {
+  const v = S.cur.e.verification || {};
+  const st = v.status || "not recorded";
+  const first = String(v.summary || "").split(/(?<=\.)\s+/).slice(0, 2).join(" ");
+  return `<div class="box click" role="button" tabindex="0" data-act="verification">
+    <div class="boxhead"><b>The audit ${st === "passed" ? "passed" : st === "failed" ? "failed" : "was " + esc(st)}${v.blocking && v.blocking.length ? `, with ${v.blocking.length} blocking finding${v.blocking.length === 1 ? "" : "s"}` : ", with no mismatch found"}</b><span class="more">Read the audit ↗</span></div>
+    <div class="md">${esc(first)}</div>
+    <div class="meta" style="margin-top:6px">Confidence: ${esc(v.confidence || "–")}${v.comparable != null ? ` · comparable to the original: ${v.comparable ? "yes" : "no"}` : ""}</div>
+  </div>`;
+}
+
+/* ---------- expanded areas ---------- */
+function expandBody(stage, key) {
+  const e = S.cur.e;
+  if (stage === "paper") return `<div class="expand-head"><h3>The extraction's summary of the paper</h3><span class="meta">Written by the first extraction call; the paper itself is linked above.</span></div><div class="md">${md(S.cur.P.summary)}</div>`;
+  if (stage === "extraction" && key.startsWith("screen-")) {
+    const s = e.screens[+key.slice(7)];
+    if (s.shared || e.arms.length === 1) return `<div class="expand-head"><h3>${esc(cap(s.label))}</h3><span class="meta">${e.arms.length > 1 ? "Every group saw this screen, word for word." : ""}</span></div><pre class="txt">${esc(s.texts[0])}</pre>`;
+    return `<div class="expand-head"><h3>${esc(cap(s.label))}</h3><span class="meta">What each group saw on this screen</span></div>
+      <div class="textcols" style="--n:${e.arms.length}">${e.arms.map((a, k) => `<div><b style="font-size:13px">${esc(a.label)}</b><pre class="txt">${s.texts[k] ? esc(s.texts[k]) : "(this group had no such screen)"}</pre></div>`).join("")}</div>`;
+  }
+  if (stage === "extraction" && key === "spec") {
+    return `<div class="expand-head"><h3>Who the participants were, and what they answered</h3></div>
+      <div class="md"><b>Participant description.</b> ${esc(e.persona.description || "–")}</div>
+      <div><div class="meta" style="margin-bottom:4px">What one participant was told about themselves (each participant's age and other traits are sampled):</div><pre class="txt">${esc(e.persona.system_example || "")}</pre></div>
+      <div><div class="meta" style="margin-bottom:6px">The answers recorded for every participant (${e.fields.length}; derived ones are computed from the others):</div>
+      <div class="fields">${e.fields.map((f) => `<span class="field" title="${esc(f.label)}">${esc(shortField(f.f))} <span class="meta">${f.derived ? "derived" : f.kind === "numeric" ? "number" : f.kind === "binary" ? "yes/no" : "choice"}</span></span>`).join("")}</div></div>
+      <p class="cap">The full wording of every question is in the screens on the left.</p>`;
+  }
+  if (stage === "extraction" && key === "claims") {
+    return `<div class="expand-head"><h3>${e.claims.length} claims written down from the paper</h3><span class="meta">The paper's side only; Analysis below holds the simulated side.</span></div>
+      <div class="claims">${e.claims.map((c) => `<div class="claim"><div><div class="tag">${c.type === "test" ? "test" : "number"}${c.group ? " · " + esc(c.group) : ""}</div><div class="d">${esc(c.desc)}</div></div>
+        <div class="v">${c.type === "test" ? (c.rep_sig == null ? "–" : c.rep_sig ? `<span class="vpaper">significant</span>${c.alpha ? `<br><span class="meta">at ${c.alpha}</span>` : ""}` : `<span class="vpaper">not significant</span>`) : `<span class="vpaper">${fclaim(c, c.rep)}</span>${c.rep_n ? `<br><span class="meta">n = ${fnum(c.rep_n)}</span>` : ""}`}</div></div>`).join("")}</div>`;
+  }
+  if (stage === "analysis") return analysisExpand(key);
+  return "";
+}
+function demographics(e) {
+  const ages = e.data.age.filter((x) => typeof x === "number").sort((a, b) => a - b);
+  const g = e.data.gender.filter(Boolean);
+  const parts = [];
+  if (ages.length) parts.push(`Participants' ages run ${ages[0]}–${ages[ages.length - 1]} (median ${ages[Math.floor(ages.length / 2)]}).`);
+  if (g.length) { const c = {}; g.forEach((x) => { x = String(x).toLowerCase(); c[x] = (c[x] || 0) + 1; });
+    parts.push("Gender: " + Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${Math.round(100 * v / g.length)}% ${k}`).join(", ") + "."); }
+  return parts.join(" ");
+}
+function analysisExpand(key) {
+  const e = S.cur.e;
+  if (key === "results") {
+    return `<div class="expand-head"><h3>All ${e.claims.length} results the paper reports</h3><span class="meta">Click one to see the simulated answers behind it</span></div>
+      <div class="claims">${e.claims.map((c, i) => `<button class="claim click" data-act="toggle" data-stage="analysis" data-key="claim-${i}">
+        <div><div class="tag">${c.type === "test" ? "test" : "number"}${c.group ? " · " + esc(c.group) : ""}</div><div class="d">${esc(c.desc)}</div>
+        ${c.status !== "computed" ? `<div class="status">Not re-computed${c.why_not ? ": " + esc(String(c.why_not).slice(0, 160)) : ""}</div>` : ""}</div>
+        <div class="v">${claimValues(c)}</div></button>`).join("")}</div>`;
+  }
+  if (key.startsWith("claim-")) {
+    const c = e.claims[+key.slice(6)];
+    const groups = c.arms && c.arms.length ? c.arms.map((i) => ({ label: e.arms[i].label, arms: [i] })) : e.arms.map((a, i) => ({ label: a.label, arms: [i] }));
+    queuePlot("dots-an", c.field, groups);
+    return `<div class="expand-head"><h3>${c.type === "test" ? "A test the paper reports" : "A number the paper reports"}</h3>
+      <button class="btn quiet" data-act="toggle" data-stage="analysis" data-key="results">← All results</button></div>
+      <div class="md">${esc(c.desc)}</div>
+      <div class="keyrow">${claimValues(c, true)}</div>
+      ${c.field && e.data.v[c.field] ? `<div class="dots" id="dots-an"></div><p class="cap">The simulated answers to <b>${esc(shortField(c.field))}</b>${c.arms && c.arms.length ? " in the group" + (c.arms.length > 1 ? "s" : "") + " this result covers" : " in every group"}. Each dot is one participant; click it to read the conversation.</p>` : `<p class="cap">The answers behind this result are not among the recorded data rows.</p>`}`;
+  }
+  if (key.startsWith("level-")) {
+    const tid = key.slice(6), l = e.levels.find((x) => x.tid === tid), c = e.claims.find((x) => x.id === tid) || {};
+    const groups = c.arms && c.arms.length ? c.arms.map((i) => ({ label: e.arms[i].label, arms: [i] })) : e.arms.map((a, i) => ({ label: a.label, arms: [i] }));
+    const field = c.field || (l && l.field);
+    queuePlot("dots-an", field, groups);
+    return `<div class="expand-head"><h3>${esc(c.group || hum(tid))}: one condition mean</h3><span class="meta num"><span class="vpaper">paper ${fnum(l.x)}%</span> · <span class="vsim">simulation ${fnum(l.y)}%</span> of the scale</span></div>
+      <div class="md">${esc(c.desc || "")}</div>
+      ${field && e.data.v[field] ? `<div class="dots" id="dots-an"></div><p class="cap">The simulated answers behind this mean. Each dot is one participant; click it to read the conversation.</p>` : `<p class="cap">The answers behind this mean are not among the recorded data rows.</p>`}`;
+  }
+  if (key.startsWith("effect-")) {
+    const p = e.effects.find((x) => x.id === +key.slice(7));
+    if (!p) return "";
+    const both = p.arms_a && p.arms_a.length && p.arms_b && p.arms_b.length;
+    const groups = both ? [{ label: armsLabel(e, p, "a"), arms: p.arms_a }, { label: armsLabel(e, p, "b") + " (reference)", arms: p.arms_b }]
+      : e.arms.map((a, i) => ({ label: a.label, arms: [i] }));
+    queuePlot("dots-an", p.outcome, groups);
+    const f = e.fields.find((x) => x.f === p.outcome) || {};
+    return `<div class="expand-head"><h3>${esc(armsLabel(e, p, "a"))} against ${esc(armsLabel(e, p, "b"))}</h3>
+      <span class="chip"><i style="background:${DIRS[p.dir].color}"></i>${esc(DIRS[p.dir].short)}</span></div>
+      <div class="md">Question: <b>${esc(shortField(p.outcome))}</b>${f.label ? ". " + esc(f.label) : ""}</div>
+      <div class="keyrow num"><span class="vpaper">paper ${sgn(p.x)}% of the scale</span><span class="vsim">simulation ${sgn(p.y)}%</span>
+        ${p.rep_d != null ? `<span class="meta">in the answer's own units: paper ${fnum(p.rep_d)}, simulation ${fnum(p.sim_d)}${p.anchor ? ` (the scale spans ${fnum(p.anchor)})` : ""}</span>` : ""}</div>
+      ${both ? "" : `<p class="cap">This result names its groups in a form the site cannot match (${esc(String(p.arm_a ?? p.cmp))} vs ${esc(String(p.arm_b ?? p.ref))}), so every group is shown.</p>`}
+      ${p.sub ? `<p class="cap">The paper reports this effect within a subgroup of participants; the dots include everyone in each group.</p>` : ""}
+      ${e.data.v[p.outcome] ? `<div class="dots" id="dots-an"></div><p class="cap">The simulated answers behind this effect. Each dot is one participant; click it to read the conversation that produced it.</p>` : `<p class="cap">The answers behind this effect are not among the recorded data rows.</p>`}`;
+  }
+  return "";
+}
+function claimValues(c, long) {
+  if (c.type === "test") {
+    const sig = (b) => (b == null ? "–" : b ? "significant" : "not significant");
+    return `<span class="vpaper">paper: ${sig(c.rep_sig)}</span>${long ? " · " : "<br>"}<span class="vsim">simulation: ${sig(c.sim_sig)}${c.p != null ? ` (p ${c.p < 0.001 ? "< .001" : "= " + c.p.toFixed(3).replace(/^0/, "")})` : ""}</span>${c.sig_agree != null ? `${long ? " · " : "<br>"}<span class="meta">${c.sig_agree ? "they agree" : "they disagree"}</span>` : ""}`;
+  }
+  return `<span class="vpaper">paper ${fclaim(c, c.rep)}</span>${long ? " · " : "<br>"}<span class="vsim">simulation ${fclaim(c, c.sim)}</span>`;
+}
+
+/* ---------- unit dot plots: every participant is one dot ---------- */
+let pending = [];
+function queuePlot(id, field, groups) { pending.push({ id, field, groups }); }
+function afterRender() {
+  const jobs = pending; pending = [];
+  S.plots = (S.plots || []).filter((j) => document.getElementById(j.id) && !jobs.some((x) => x.id === j.id)).concat(jobs);
+  for (const j of jobs) { const el = document.getElementById(j.id); if (el) drawDots(el, j.field, j.groups); }
+  if (pendingConvo) { pendingConvo = false; fillSimConvo(false); }
+}
+function columnsFor(kind, values) {
+  const vals = values.filter((v) => v != null);
+  if (kind === "binary") return { cols: [0, 1], label: (v) => (v ? "yes" : "no"), key: (v) => v };
+  if (kind === "numeric") {
+    const uniq = [...new Set(vals)].sort((a, b) => a - b);
+    if (uniq.length <= 12) return { cols: uniq, label: (v) => fnum(v), key: (v) => v };
+    const lo = uniq[0], hi = uniq[uniq.length - 1], nb = 10, w = (hi - lo) / nb || 1;
+    const cols = [...Array(nb).keys()];
+    return { cols, label: (i) => `${fnum(lo + i * w)}–${fnum(lo + (i + 1) * w)}`, key: (v) => Math.min(nb - 1, Math.floor((v - lo) / w)) };
+  }
+  const freq = {}; vals.forEach((v) => (freq[v] = (freq[v] || 0) + 1));
+  let cols = Object.keys(freq).sort((a, b) => freq[b] - freq[a]);
+  if (cols.length > 9) { const keep = new Set(cols.slice(0, 8)); cols = cols.slice(0, 8).concat(["(other answers)"]); return { cols, label: (v) => v, key: (v) => (keep.has(String(v)) ? String(v) : "(other answers)") }; }
+  return { cols, label: (v) => v, key: (v) => String(v) };
+}
+function wrap2(s, n) {
+  s = String(s); if (s.length <= n) return [s];
+  let cut = s.lastIndexOf(" ", n); if (cut < n / 2) cut = n;
+  const rest = s.slice(cut).trim();
+  return [s.slice(0, cut).trim(), rest.length > n ? rest.slice(0, n - 1) + "…" : rest];
+}
+function drawDots(el, field, groups) {
+  const e = S.cur.e, D = e.data, vals = D.v[field];
+  if (!vals) { el.innerHTML = `<p class="cap">No recorded answers for this question.</p>`; return; }
+  const kind = (e.fields.find((x) => x.f === field) || {}).kind || "category";
+  const C = columnsFor(kind, vals);
+  const W = Math.max(300, el.clientWidth || 600);
+  const narrow = W < 560, labW = narrow ? 0 : 170, pad = 8;
+  const colW = (W - labW - pad) / C.cols.length, pitch = 8.5, r = 3.1;
+  const across = Math.max(1, Math.min(22, Math.floor((colW - 8) / pitch)));
+  let y = 0, svg = "";
+  const hits = [];   // every dot in whole-chart coordinates (each group's row is translated down by y)
+  const fieldName = shortField(field);
+  for (const g of groups) {
+    const idx = []; for (let i = 0; i < D.arm.length; i++) if (g.arms.includes(D.arm[i]) && vals[i] != null) idx.push(i);
+    const byCol = new Map(C.cols.map((c) => [c, []]));
+    idx.forEach((i) => { const k = C.key(vals[i]); if (byCol.has(k)) byCol.get(k).push(i); });
+    const maxRows = Math.max(1, ...[...byCol.values()].map((a) => Math.ceil(a.length / across)));
+    const nums = kind !== "category" ? idx.map((i) => vals[i]) : [];
+    const mean = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
+    const lines = narrow ? [g.label] : wrap2(g.label, 24);
+    const head = narrow ? 34 : 4, base = head + Math.max(maxRows * pitch, narrow ? 0 : 16 + 14 * lines.length), h = base + 10;
+    const sub = `${idx.length} participant${idx.length === 1 ? "" : "s"}${mean != null ? ` · ${kind === "binary" ? Math.round(mean * 100) + "% yes" : "mean " + fnum(mean)}` : ""}`;
+    svg += `<g transform="translate(0 ${y})">`;
+    if (narrow) svg += `<text class="glab" x="0" y="13">${esc(g.label)}</text><text class="gsub" x="0" y="27">${esc(sub)}</text>`;
+    else svg += `<text class="glab" x="0" y="${base - 2 - 14 * lines.length}">${lines.map((l, li) => `<tspan x="0" dy="${li ? 14 : 0}">${esc(l)}</tspan>`).join("")}<title>${esc(g.label)}</title></text><text class="gsub" x="0" y="${base - 2}">${esc(sub)}</text>`;
+    C.cols.forEach((c, ci) => {
+      const list = byCol.get(c), x0 = labW + pad + ci * colW;
+      const span = Math.min(across, Math.max(1, list.length)) * pitch;
+      list.forEach((i, j) => {
+        const cx = x0 + (colW - span) / 2 + (j % across) * pitch + pitch / 2;
+        const cy = base - Math.floor(j / across) * pitch - pitch / 2;
+        svg += `<circle class="pdot" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" data-a="${D.arm[i]}" data-t="${D.trial[i]}" data-v="${esc(vals[i])}" data-g="${esc(g.label)}"/>`;
+        hits.push({ x: cx, y: y + cy, a: D.arm[i], t: String(D.trial[i]) });
+      });
+    });
+    svg += `<line class="base" x1="${labW + pad}" x2="${W}" y1="${base + 2}" y2="${base + 2}"/></g>`;
+    y += h + 12;
+  }
+  const labLines = C.cols.map((c) => String(C.label(c)));
+  const maxChars = Math.max(4, Math.floor(colW / 6.2));
+  svg += `<g transform="translate(0 ${y})">${C.cols.map((c, ci) => { const t = labLines[ci]; const x = labW + pad + ci * colW + colW / 2;
+    const short = t.length > maxChars ? t.slice(0, maxChars - 1) + "…" : t;
+    return `<text class="clab" x="${x.toFixed(1)}" y="10" text-anchor="middle">${esc(short)}<title>${esc(t)}</title></text>`; }).join("")}
+    <text class="gsub" x="${labW + pad}" y="28">answer to “${esc(fieldName)}”</text></g>`;
+  el.dataset.field = field;
+  setTimeout(markSelectedDot, 0);   // keep the chosen participant marked after a redraw
+  el._dots = hits;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${y + 34}" width="${W}" height="${y + 34}" role="img" aria-label="Simulated answers to ${esc(fieldName)}, one dot per participant">${svg}</svg>`;
+}
+let resizeT;
+addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { for (const j of S.plots || []) { const el = document.getElementById(j.id); if (el) drawDots(el, j.field, j.groups); } }, 150); });
+
+/* ---------- drawer: conversations and LLM calls ---------- */
+const drawer = document.getElementById("drawer"), scrim = document.getElementById("scrim");
+function openDrawer(title, sub, html) {
+  document.getElementById("dr-title").textContent = title;
+  document.getElementById("dr-sub").textContent = sub || "";
+  document.getElementById("dr-body").innerHTML = html;
+  drawer.hidden = false; scrim.hidden = false; hideTip();
+  document.getElementById("dr-body").scrollTop = 0;
+  drawer.querySelector(".x").focus({ preventScroll: true });
+}
+function closeDrawer() { drawer.hidden = true; scrim.hidden = true; }
+function trialsFor(e) { return getJSON("data/" + e.trials_file); }
+async function openConvo(a, t, field) {
+  const { e } = S.cur, arm = e.arms[a] || {};
+  openDrawer(`Participant ${t}`, `${arm.label || ""} group · ${cap(e.label)}`, `<p class="loading">Loading the conversations…</p>`);
+  let T;
+  try { T = await trialsFor(e); } catch (err) { document.getElementById("dr-body").innerHTML = `<p class="err">${esc(err.message)}</p>`; return; }
+  const rec = T.t[`${a}:${t}`];
+  document.getElementById("dr-body").innerHTML = rec ? convoHTML(e, rec, a, t, field) : `<p class="err">This conversation is not in the export.</p>`;
+}
+// one participant's whole conversation: what they were told about themselves, every stage and answer in order,
+// and under each answer what the second model wrote into the dataset (its call behind a toggle)
+function convoHTML(e, rec, a, t, field) {
+  let i = -1; for (let k = 0; k < e.data.arm.length; k++) if (e.data.arm[k] === a && e.data.trial[k] === t) { i = k; break; }
+  const who = i >= 0 ? [e.data.age[i] != null ? `age ${e.data.age[i]}` : null, e.data.gender[i]].filter(Boolean).join(", ") : "";
+  const calls = rec.c.slice();
+  let html = `<div class="meta">${who ? esc(cap(who)) + " · " : ""}what the participant read and wrote, in order. Under each answer: what a second model wrote into the dataset from it.</div><div class="bubbles">`;
+  for (const [sp, step, text] of rec.b) {
+    if (sp === "S") { html += `<div class="who">What the participant was told about themselves</div><div class="bub S">${esc(text)}</div>`; continue; }
+    if (sp === "R") {
+      html += `<div class="who R">Participant</div><div class="bub R">${esc(text)}</div>`;
+      const ci = calls.findIndex((c) => c[0] === step);
+      if (ci >= 0) {
+        const [, , prompt, response, out] = calls.splice(ci, 1)[0];
+        const entries = Object.entries(out || {});
+        html += `<div class="rec">${entries.map(([k, v]) => `<span class="field mono${k === field ? " hot" : ""}">${esc(shortField(k))}: ${esc(typeof v === "object" ? JSON.stringify(v) : v)}</span>`).join("") || `<span class="field">nothing recorded</span>`}</div>
+          <details class="mini" data-lazy><summary>Show the second model's call</summary><div class="in" style="display:grid;gap:6px;margin-top:6px">
+            <div class="meta">What it was given</div><pre class="txt" data-text="${esc(prompt)}"></pre><div class="meta">What it returned</div><pre class="txt">${esc(response)}</pre></div></details>`;
+      }
+      continue;
+    }
+    html += `<div class="who">${step ? esc(cap(hum(String(step).split(":")[0]))) : "Experimenter"}</div><div class="bub E">${esc(text)}</div>`;  }
+  html += `</div>`;
+  return html;
+}
+// the Simulation stage's conversation box: shows S.cur.sim, the participant last picked in Answers by group
+let convoSeq = 0;
+async function fillSimConvo(scroll) {
+  const body = document.getElementById("sim-convo-body"), who = document.getElementById("sim-convo-who");
+  if (!body || !S.cur.sim) return;
+  const e = S.cur.e, { a, t } = S.cur.sim, my = ++convoSeq;
+  who.textContent = `participant ${t} · ${(e.arms[a] || {}).label || ""} group`;
+  markSelectedDot();
+  const slow = setTimeout(() => { if (my === convoSeq) body.innerHTML = `<p class="loading">Loading the conversation…</p>`; }, 150);
+  let T;
+  try { T = await trialsFor(e); } catch (err) { clearTimeout(slow); body.innerHTML = `<p class="err">${esc(err.message)}</p>`; return; }
+  clearTimeout(slow);
+  if (my !== convoSeq) return;
+  const rec = T.t[`${a}:${t}`];
+  body.innerHTML = rec ? convoHTML(e, rec, a, t, S.cur.field) : `<p class="err">This conversation is not in the export.</p>`;
+  if (scroll) document.getElementById("sim-convo").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+function markSelectedDot() {
+  const box = document.getElementById("dots-sim"); if (!box || !S.cur.sim) return;
+  box.querySelectorAll(".pdot.sel").forEach((c) => c.classList.remove("sel"));
+  const d = box.querySelector(`.pdot[data-a="${S.cur.sim.a}"][data-t="${CSS.escape(String(S.cur.sim.t))}"]`);
+  if (d) d.classList.add("sel");
+}
+async function openExtraction() {
+  const P = S.cur.P;
+  openDrawer("How the paper was read", `${P.n_extraction_calls} LLM calls, in order`, `<p class="loading">Loading the extraction calls…</p>`);
+  let T; try { T = await getJSON("data/" + P.transcripts_file); } catch (err) { document.getElementById("dr-body").innerHTML = `<p class="err">${esc(err.message)}</p>`; return; }
+  if (!T.extraction.length) { document.getElementById("dr-body").innerHTML = `<p class="cap">No extraction log was found for this paper.</p>`; return; }
+  document.getElementById("dr-body").innerHTML = `<p class="cap">Each call gave a model the text shown under “What it was given” and saved its reply. ${P.license ? `The paper is under a ${esc(P.license)} license, so its text appears as the models were sent it.` : "The paper is not under an open license, so its text (the whole paper in the first call, and passages of it in later calls) is replaced by a note; open the paper from its card."} Source: <span class="mono">${esc(T.extraction_source || "")}</span></p>
+    ${T.extraction.map((c, i) => `<details class="call" data-lazy><summary><b>${i + 1}. ${esc(CALL_NAMES[c.name] || cap(hum(c.name)))}</b><span class="meta mono">${esc(c.name)}</span>
+      <span class="okchip ${c.status === "SUCCESS" ? "pass" : "fail"}">${esc((c.status || "").toLowerCase() || "?")}</span></summary>
+      <div class="in"><div class="meta">What it was given (${Math.round(c.input.length / 1000)}k characters)</div><pre class="txt" data-text="${esc(c.input)}"></pre>
+      <div class="meta">What it returned</div><pre class="txt" data-text="${esc(c.output)}"></pre></div></details>`).join("")}`;
+}
+async function openVerification() {
+  const P = S.cur.P, e = S.cur.e, v = e.verification || {};
+  openDrawer("The fidelity audit", `${cap(e.label)}`, `<p class="loading">Loading the audit…</p>`);
+  let T; try { T = await getJSON("data/" + P.transcripts_file); } catch (err) { document.getElementById("dr-body").innerHTML = `<p class="err">${esc(err.message)}</p>`; return; }
+  const recs = (T.verification || {})[e.name] || [];
+  document.getElementById("dr-body").innerHTML = `
+    <div class="box"><div class="boxhead"><b>Verdict: ${esc(v.status || "–")}</b><span class="meta">confidence ${esc(v.confidence || "–")}</span></div>
+      <div class="md"><p>${esc(v.summary || "")}</p>${v.recommendation ? `<p><b>Recommendation.</b> ${esc(v.recommendation)}</p>` : ""}
+      ${v.blocking && v.blocking.length ? `<h4>Blocking findings</h4><ul>${v.blocking.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
+      ${v.gaps && v.gaps.length ? `<h4>Evidence gaps</h4><ul>${v.gaps.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}</div></div>
+    <p class="cap">The audit model received the specification (not the simulated answers) and could look up passages of the paper. ${recs.length} call${recs.length === 1 ? "" : "s"}:</p>
+    ${recs.map((r, i) => `<details class="call" data-lazy ${recs.length === 1 ? "" : ""}><summary><b>${i + 1}. ${esc(cap(hum(r.stage || "audit")))}</b><span class="okchip ${r.status === "completed" || r.status === "passed" ? "pass" : ""}">${esc(r.status || "")}</span><span class="meta">${esc((r.at || "").slice(0, 16).replace("T", " "))}</span></summary>
+      <div class="in"><div class="meta">What it was given (${Math.round(String(r.prompt || "").length / 1000)}k characters)</div><pre class="txt" data-text="${esc(r.prompt || "")}"></pre>
+      ${Array.isArray(r.messages) && r.messages.length ? `<div class="meta">The passages it looked up and the exchange</div><pre class="txt" data-text="${esc(r.messages.map((m) => `[${m.role || "?"}] ${typeof m.content === "string" ? m.content : JSON.stringify(m.content, null, 1)}`).join("\n\n"))}"></pre>` : ""}
+      <div class="meta">What it returned</div><pre class="txt" data-text="${esc(r.response || "")}"></pre></div></details>`).join("")}`;
+}
+// long texts are filled in only when their section is opened
+document.addEventListener("toggle", (ev) => {
+  const d = ev.target;
+  if (!(d instanceof HTMLDetailsElement) || !d.open || !d.hasAttribute("data-lazy")) return;
+  d.querySelectorAll("pre[data-text]").forEach((p) => { p.textContent = p.getAttribute("data-text"); p.removeAttribute("data-text"); });
+  d.removeAttribute("data-lazy");
+}, true);
+
+/* ---------- routing and events ---------- */
+function parseHash() {
+  const h = location.hash.slice(1);
+  const m = h.match(/^p(\d{3})(?:-x(\d+))?(?:-pt(\d+))?$/);
+  if (m) return { view: "paper", pid: m[1], exp: m[2] != null ? +m[2] : null, pt: m[3] != null ? +m[3] : null };
+  return { view: "hub" };
+}
+function go(hash) { if (location.hash.slice(1) === hash) route(); else location.hash = hash; }
+async function route() {
+  closeDrawer(); hideTip();
+  const r = parseHash();
+  if (r.view === "paper") return renderPaper(r);
+  renderHub();
+}
+document.addEventListener("click", (ev) => {
+  if (ev.target.closest("a[href]") && !ev.target.closest("[data-act]")) return;
+  const dot = nearestDot(ev);
+  if (dot) {
+    const a = +dot.dataset.a, t = +dot.dataset.t;
+    // a dot in Answers by group fills the conversation box below it; dots elsewhere open the side panel
+    if (dot.closest("#dots-sim")) { S.cur.sim = { a, t }; fillSimConvo(true); return; }
+    openConvo(a, t, (dot.closest(".dots") || {}).dataset?.field);
+    return;
+  }
+  const el = ev.target.closest("[data-act]"); if (!el) return;
+  if (ev.target.closest("a[href]") && el !== ev.target.closest("a[href]")) return;
+  const act = el.dataset.act;
+  if (act === "close") return closeDrawer();
+  if (act === "legend") {
+    const d = el.dataset.dir; S.hidden.has(d) ? S.hidden.delete(d) : S.hidden.add(d);
+    el.classList.toggle("off", S.hidden.has(d)); el.setAttribute("aria-pressed", String(!S.hidden.has(d)));
+    const s = document.querySelector("#scatter svg"); if (s) s.classList.toggle("hide-" + d, S.hidden.has(d));
+    return;
+  }
+  if (act === "paper") { hideTip(); return go(`p${el.dataset.pid}${el.dataset.pt ? "-pt" + el.dataset.pt : ""}`); }
+  if (act === "exp") return go(`p${S.cur.P.pid}-x${el.dataset.i}`);
+  if (act === "toggle") return toggleOpen(el.dataset.stage, el.dataset.key);
+  if (act === "convo") return openConvo(+el.dataset.a, +el.dataset.t, null);
+  if (act === "jump") { const t = document.getElementById("ex-analysis") || document.getElementById(el.dataset.to); if (t) t.scrollIntoView({ block: "start" }); return; }
+  if (act === "extraction") return openExtraction();
+  if (act === "verification") return openVerification();
+});
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") { if (!drawer.hidden) closeDrawer(); else hideTip(); return; }
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches('[role="button"][data-act]')) { ev.preventDefault(); ev.target.click(); }
+});
+document.addEventListener("change", (ev) => {
+  if (ev.target.matches('[data-change="field"]')) {
+    // re-sort the dots by the chosen question; the conversation stays, with that question's answer highlighted
+    S.cur.field = ev.target.value;
+    const capEl = document.getElementById("fieldcap");
+    if (capEl) capEl.textContent = (S.cur.e.fields.find((x) => x.f === S.cur.field) || {}).label || "";
+    const job = (S.plots || []).find((j) => j.id === "dots-sim"), el = document.getElementById("dots-sim");
+    if (job && el) { job.field = S.cur.field; drawDots(el, job.field, job.groups); }
+    fillSimConvo(false);
+  }
+});
+document.addEventListener("input", (ev) => { if (ev.target.id === "find") fillFinder(ev.target.value); });
+// participant dots are small: a pointer within ~9px of one picks it (the nearest)
+function nearestDot(ev) {
+  const box = ev.target.closest && ev.target.closest(".dots");
+  if (!box || !box._dots || !box._dots.length) return null;
+  const s = box.querySelector("svg"); if (!s) return null;
+  const pt = s.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+  const loc = pt.matrixTransform(s.getScreenCTM().inverse());
+  const k = s.viewBox.baseVal.width / s.getBoundingClientRect().width;
+  let best = null, bd = 9 * k;
+  for (const d of box._dots) { const dd = Math.hypot(d.x - loc.x, d.y - loc.y); if (dd < bd) { bd = dd; best = d; } }
+  if (!best) return null;
+  return s.querySelector(`.pdot[data-a="${best.a}"][data-t="${CSS.escape(best.t)}"]`);
+}
+let hotDot = null;
+document.addEventListener("pointermove", (ev) => {
+  const dot = ev.pointerType === "mouse" ? nearestDot(ev) : null;
+  if (hotDot && hotDot !== dot) hotDot.classList.remove("hl");
+  hotDot = dot; if (dot) dot.classList.add("hl");
+  if (dot) showTip(`<div><b>${esc(dot.dataset.g)}</b> · participant ${esc(dot.dataset.t)}</div><div>answer: ${esc(dot.dataset.v)}</div><div class="k" style="color:var(--muted)">Click to read the conversation</div>`, ev.clientX, ev.clientY);
+  else if (!ev.target.closest || (!ev.target.closest("#scatter") && !tip.classList.contains("pinned"))) hideTip();
+});
+scrim.addEventListener("click", closeDrawer);
+addEventListener("hashchange", route);
+document.addEventListener("click", (ev) => { if (tip.classList.contains("pinned") && !ev.target.closest("#tip") && !ev.target.closest("#scatter")) hideTip(); });
+
+getJSON("data/index.json").then((I) => { S.index = I; route(); })
+  .catch((err) => { app.innerHTML = `<p class="err">${esc(err.message)}</p>`; });
+</script>
+
+</body></html>
